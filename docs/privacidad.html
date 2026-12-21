@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de privacidad · Dado Triple</title>
+  <meta name="description" content="Política de privacidad de la aplicación Dado Triple de Pacific Gestion.">
+  <style>
+    :root {
+      --bg: #0F0F1A; --card: #1A1A2E; --border: #2A2A45;
+      --text: #E2E8F0; --muted: #94A3B8; --accent: #A78BFA;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+    h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 4px; }
+    h2 { font-size: 1.2rem; margin: 36px 0 8px; color: var(--accent); }
+    p, li { color: var(--text); }
+    .meta { color: var(--muted); margin: 0 0 28px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 20px; margin: 16px 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    th, td { text-align: left; vertical-align: top; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    a { color: var(--accent); }
+    code { background: #0B0B14; padding: 1px 6px; border-radius: 6px; }
+    footer { margin-top: 48px; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 560px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      td { border: 0; padding: 2px 0; }
+      tr { border-bottom: 1px solid var(--border); padding: 10px 0; }
+      td:first-child { font-weight: 600; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Política de privacidad de Dado Triple</h1>
+  <p class="meta">Última actualización: 11 de diciembre de 2026</p>
+
+  <p>
+    Esta política explica qué datos recoge la aplicación <strong>Dado Triple</strong>
+    (paquete <code>com.pacificgestion.dadotriple</code>), desarrollada por
+    <strong>Pacific Gestion</strong> (Costa Rica), para qué los usa y cómo puedes
+    pedir que se borren. Al crear una cuenta o usar la aplicación aceptas lo descrito aquí.
+  </p>
+
+  <h2>1. Responsable de los datos</h2>
+  <p>
+    Pacific Gestion, Esparza, Puntarenas, Costa Rica.<br>
+    Contacto para temas de privacidad: <a href="mailto:[CORREO_DE_CONTACTO]">[CORREO_DE_CONTACTO]</a>
+  </p>
+
+  <h2>2. Datos que recogemos</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Dato</th><th>Para qué se usa</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Nombre de jugador</td>
+          <td>Identificarte en las salas de juego y en el ranking. <strong>Es visible para otros jugadores.</strong></td>
+        </tr>
+        <tr>
+          <td>Correo electrónico</td>
+          <td>Crear tu cuenta, iniciar sesión y enviarte el correo de confirmación de registro. No es visible para otros jugadores.</td>
+        </tr>
+        <tr>
+          <td>Contraseña</td>
+          <td>Proteger tu cuenta. Se guarda <strong>cifrada con un algoritmo de hash (bcrypt)</strong>; nadie, ni siquiera nosotros, puede ver tu contraseña original.</td>
+        </tr>
+        <tr>
+          <td>Estadísticas y partidas</td>
+          <td>Puntaje total, partidas jugadas, podios, victorias y el historial de cada partida (dados, predicciones y puntos). Se usan para el ranking diario, semanal y general, y para tu perfil.</td>
+        </tr>
+        <tr>
+          <td>Datos técnicos de conexión</td>
+          <td>Al conectarte a nuestro servidor se procesa tu dirección IP para establecer la conexión y limitar intentos abusivos de registro o inicio de sesión. No la usamos para identificarte ni para conocer tu ubicación.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><strong>No recogemos</strong> tu ubicación, contactos, fotos, micrófono, identificadores de publicidad ni datos de pago.
+    La aplicación <strong>no muestra anuncios</strong> y <strong>no usa herramientas de analítica ni de seguimiento</strong> de terceros.</p>
+
+  <h2>3. Cómo compartimos los datos</h2>
+  <p>No vendemos ni alquilamos tus datos. Solo los comparten los proveedores que necesitamos para que el juego funcione, y únicamente para prestar ese servicio:</p>
+  <ul>
+    <li><strong>Render</strong>: aloja el servidor del juego.</li>
+    <li><strong>Proveedor de base de datos MongoDB en la nube</strong>: almacena las cuentas, estadísticas y partidas.</li>
+    <li><strong>Proveedor de correo electrónico</strong>: envía el correo de confirmación de registro.</li>
+  </ul>
+  <p>Tu <strong>nombre de jugador</strong> y tus <strong>estadísticas</strong> son públicos dentro del juego (salas, modo espectador y ranking). Tu correo electrónico no se muestra a otros jugadores.</p>
+  <p>También podremos revelar datos si una ley o una autoridad competente lo exige.</p>
+
+  <h2>4. Seguridad</h2>
+  <p>
+    Toda la comunicación entre la aplicación y el servidor viaja cifrada (HTTPS y WSS).
+    Las contraseñas se guardan con hash y el servidor limita los intentos repetidos de inicio de sesión.
+    Ningún sistema es 100&nbsp;% seguro, pero aplicamos medidas razonables para proteger tu información.
+  </p>
+
+  <h2>5. Cuánto tiempo guardamos los datos</h2>
+  <p>
+    Guardamos tus datos mientras tu cuenta esté activa. Si la eliminas desde la aplicación, tu cuenta
+    (nombre, correo y contraseña) y tus estadísticas se borran de inmediato; si lo pides por correo,
+    en un plazo máximo de <strong>30 días</strong>.
+    En el historial de partidas en las que participaste, tu nombre se reemplaza por un identificador anónimo,
+    para no alterar los resultados de los demás jugadores.
+  </p>
+
+  <h2 id="eliminar-cuenta">6. Cómo eliminar tu cuenta y tus datos</h2>
+  <div class="card">
+    <p><strong>Desde la aplicación:</strong> entra a <em>Perfil</em>, toca <em>“Eliminar mi cuenta”</em> y confirma con tu contraseña. La eliminación es inmediata.</p>
+    <p><strong>Sin la aplicación:</strong> si ya no la tienes instalada, puedes pedirlo por correo:</p>
+    <ol>
+      <li>Escribe a <a href="mailto:[CORREO_DE_CONTACTO]?subject=Eliminar%20cuenta%20Dado%20Triple">[CORREO_DE_CONTACTO]</a> con el asunto <em>“Eliminar cuenta Dado Triple”</em>.</li>
+      <li>Envíalo <strong>desde el correo con el que te registraste</strong> e indica tu nombre de jugador.</li>
+      <li>Te confirmaremos la eliminación por correo en un plazo máximo de 30 días.</li>
+    </ol>
+    <p>Se eliminan: nombre, correo, contraseña y estadísticas. En el historial de partidas, tu nombre se reemplaza por un identificador anónimo.</p>
+  </div>
+
+  <h2>7. Tus derechos</h2>
+  <p>
+    Puedes solicitar acceso, rectificación o eliminación de tus datos personales, conforme a la
+    Ley N.º 8968 de Protección de la Persona frente al Tratamiento de sus Datos Personales de Costa Rica
+    y a la legislación aplicable en tu país. Escríbenos al correo de contacto indicado arriba.
+  </p>
+
+  <h2>8. Menores de edad</h2>
+  <p>
+    Dado Triple no está dirigido a menores de 13 años y no recogemos conscientemente datos de ellos.
+    Si eres padre, madre o tutor y crees que un menor nos dio sus datos, escríbenos y los borraremos.
+  </p>
+
+  <h2>9. Cambios en esta política</h2>
+  <p>
+    Si cambiamos esta política, publicaremos la nueva versión en esta misma página con su fecha de actualización.
+    Si los cambios son importantes, te avisaremos dentro de la aplicación.
+  </p>
+
+  <footer>© 2026 Pacific Gestion · Dado Triple</footer>
+</main>
+</body>
+</html>

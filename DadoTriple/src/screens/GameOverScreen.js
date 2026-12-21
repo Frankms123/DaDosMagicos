@@ -298,7 +298,7 @@ export default function GameOverScreen({ navigation }) {
         roomCode:   payload.roomCode,
         playerName: currentName,
         isHost:     true,
-      });
+      }, { pop: true });
       setRematchLoading(false);
     });
 
@@ -309,7 +309,7 @@ export default function GameOverScreen({ navigation }) {
     playSound('click', 0.55);
     resetGame();
     socketService.clearReconnectData();
-    navigation.navigate('Lobby');
+    navigation.navigate('Lobby', undefined, { pop: true });
   };
 
   return (

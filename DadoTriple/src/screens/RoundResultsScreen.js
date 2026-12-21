@@ -210,7 +210,7 @@ export default function RoundResultsScreen({ route, navigation }) {
   const handleContinue = (withSound = true) => {
     if (withSound) playSound('click', 0.55);
     if (isLastRound) {
-      navigation.navigate('GameOver', { roomCode: roomCode_, playerName: playerName_ });
+      navigation.navigate('GameOver', { roomCode: roomCode_, playerName: playerName_ }, { pop: true });
     }
     // Si no es la última ronda, useWebSocket navegará a Game cuando llegue round_started
     // No hacemos nada — esperamos el evento del servidor

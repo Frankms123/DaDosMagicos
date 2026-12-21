@@ -50,7 +50,7 @@ const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   const ips = getLocalIPs();
   console.log('\n🎲 ─────────────────────────────────────────');
-  console.log('   Dado Triple — El Plan del Diablo T2');
+  console.log('   Dado Triple — Pacific Gestion');
   console.log('─────────────────────────────────────────');
   console.log(`   Puerto:    ${PORT}`);
   console.log(`   Local:     ws://localhost:${PORT}`);

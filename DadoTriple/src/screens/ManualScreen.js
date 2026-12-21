@@ -51,7 +51,7 @@ export default function ManualScreen({ navigation, route }) {
           <Text style={styles.title}>Dado Triple</Text>
           <Text style={styles.sub}>Manual del jugador</Text>
           <View style={styles.badge}>
-            <Text style={styles.badgeText}>Temporada 2 — El plan del diablo</Text>
+            <Text style={styles.badgeText}>Pacific Gestion</Text>
           </View>
         </View>
 

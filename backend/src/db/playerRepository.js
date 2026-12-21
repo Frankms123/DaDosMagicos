@@ -199,7 +199,13 @@ async function getPlayerStats(name) {
   );
 }
 
+async function deletePlayerById(id) {
+  const db = await connect();
+  return db.collection('players').deleteOne({ id });
+}
+
 module.exports = {
+  deletePlayerById,
   setupPlayerCollection, createPlayer, getPlayerByEmail,
   getPlayerByName, updatePlayerStats,
   getGlobalRanking, getDailyRanking, getWeeklyRanking,

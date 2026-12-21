@@ -6,15 +6,16 @@ import React, { useEffect, useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView,
   ActivityIndicator, TouchableOpacity,
+  Modal, TextInput, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   LogOut, ShieldCheck, Trophy, Medal, Award,
   TrendingUp, BarChart3, Target, Star, Zap,
-  Gamepad2, Crown, Lock, BookOpen,
+  Gamepad2, Crown, Lock, BookOpen, Trash2,
 } from 'lucide-react-native';
 import useGameStore from '../store/useGameStore';
-import { API_URL } from '../services/apiService';
+import { API_URL, authApi } from '../services/apiService';
 import { playSound } from '../services/soundService';
 import MagicBackground from '../components/MagicBackground';
 import AnimatedNumber from '../components/AnimatedNumber';
@@ -104,8 +105,35 @@ export default function ProfileScreen({ navigation }) {
 
   const handleLogout = () => {
     playSound('click', 0.55);
-    useGameStore.setState({ playerName: null });
-    navigation.navigate('Auth');
+    useGameStore.setState({ playerName: null, playerEmail: null });
+    navigation.navigate('Auth', undefined, { pop: true });
+  };
+
+  // ── Eliminar cuenta ──
+  const playerEmail = useGameStore(s => s.playerEmail);
+  const [deleteOpen,     setDeleteOpen]     = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleting,       setDeleting]       = useState(false);
+  const [deleteError,    setDeleteError]    = useState(null);
+
+  const openDelete = () => {
+    playSound('click', 0.55);
+    setDeletePassword(''); setDeleteError(null); setDeleteOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!deletePassword) { setDeleteError('Escribe tu contraseña.'); return; }
+    setDeleting(true); setDeleteError(null);
+    try {
+      await authApi.deleteAccount(playerEmail, deletePassword);
+      setDeleteOpen(false);
+      useGameStore.setState({ playerName: null, playerEmail: null });
+      navigation.reset({ index: 0, routes: [{ name: 'Auth' }] });
+    } catch (err) {
+      setDeleteError(err.message);
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const initial   = playerName?.[0]?.toUpperCase() ?? '?';
@@ -223,25 +251,93 @@ export default function ProfileScreen({ navigation }) {
               <Badge cond={stats.totalScore >= 100}  icon={TrendingUp} label="100 puntos"       color={GREEN}  />
               <Badge cond={podiumRate >= 75}         icon={Target}     label="Podio constante"  color={GREEN}  />
             </View>
+          </>
+        )}
 
-            {/* ── Botones de acción ── */}
-            <TouchableOpacity 
-              style={[styles.logoutBtn, { marginTop: 20, borderColor: PURPLE + '40', backgroundColor: PURPLE + '10' }]} 
-              onPress={() => { playSound('click', 0.55); navigation.navigate('Manual'); }}
+        {/* ── Botones de acción ── */}
+        {!loading && (
+          <View style={styles.actions}>
+            <TouchableOpacity
+              style={[styles.logoutBtn, { borderColor: PURPLE + '40', backgroundColor: PURPLE + '10' }]}
+              onPress={() => { playSound('click', 0.55); navigation.navigate('Manual', undefined, { pop: true }); }}
             >
               <BookOpen size={18} color={PURPLE} />
               <Text style={[styles.logoutText, { color: PURPLE }]}>Ver Manual de Juego</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.7}>
-              <LogOut size={18} color={RED} />
-              <Text style={styles.logoutText}>Cerrar sesión</Text>
-            </TouchableOpacity>
-          </>
+            {playerName && (
+              <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.7}>
+                <LogOut size={18} color={RED} />
+                <Text style={styles.logoutText}>Cerrar sesión</Text>
+              </TouchableOpacity>
+            )}
+
+            {playerEmail && (
+              <TouchableOpacity style={styles.deleteLink} onPress={openDelete} activeOpacity={0.7}>
+                <Trash2 size={14} color={MUTED} />
+                <Text style={styles.deleteLinkText}>Eliminar mi cuenta</Text>
+              </TouchableOpacity>
+            )}
+          </View>
         )}
 
         <View style={{ height: 24 }} />
       </ScrollView>
+
+      {/* ── Modal: eliminar cuenta ── */}
+      <Modal
+        visible={deleteOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => !deleting && setDeleteOpen(false)}
+      >
+        <KeyboardAvoidingView
+          style={styles.modalBackdrop}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <View style={styles.modalCard}>
+            <View style={styles.modalIconWrap}>
+              <Trash2 size={26} color={RED} />
+            </View>
+            <Text style={styles.modalTitle}>Eliminar cuenta</Text>
+            <Text style={styles.modalText}>
+              Se borrarán para siempre tu nombre, correo, contraseña y estadísticas.
+              En el historial de partidas tu nombre aparecerá como "Jugador eliminado".
+              Esta acción no se puede deshacer.
+            </Text>
+            <Text style={styles.modalLabel}>Escribe tu contraseña para confirmar</Text>
+            <TextInput
+              style={styles.modalInput}
+              value={deletePassword}
+              onChangeText={setDeletePassword}
+              placeholder="Contraseña"
+              placeholderTextColor={MUTED}
+              secureTextEntry
+              autoCapitalize="none"
+              editable={!deleting}
+            />
+            {deleteError && <Text style={styles.modalError}>{deleteError}</Text>}
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalBtn, styles.modalBtnCancel]}
+                onPress={() => setDeleteOpen(false)}
+                disabled={deleting}
+              >
+                <Text style={styles.modalBtnCancelText}>Cancelar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalBtn, styles.modalBtnDelete, deleting && { opacity: 0.6 }]}
+                onPress={confirmDelete}
+                disabled={deleting}
+              >
+                {deleting
+                  ? <ActivityIndicator color="#fff" />
+                  : <Text style={styles.modalBtnDeleteText}>Eliminar</Text>}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -352,4 +448,44 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: RED + '40', backgroundColor: RED + '10',
   },
   logoutText: { color: RED, fontSize: 15, fontWeight: '700' },
+  actions:    { gap: 12, marginTop: 8 },
+
+  // Eliminar cuenta
+  deleteLink: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    gap: 6, paddingVertical: 10,
+  },
+  deleteLinkText: { color: MUTED, fontSize: 13, fontWeight: '600', textDecorationLine: 'underline' },
+  modalBackdrop: {
+    flex: 1, backgroundColor: 'rgba(0,0,0,0.7)',
+    alignItems: 'center', justifyContent: 'center', padding: 24,
+  },
+  modalCard: {
+    width: '100%', maxWidth: 400, backgroundColor: CARD,
+    borderRadius: 20, borderWidth: 1, borderColor: RED + '40',
+    padding: 22, alignItems: 'center',
+  },
+  modalIconWrap: {
+    width: 56, height: 56, borderRadius: 16,
+    backgroundColor: RED + '15', borderWidth: 1, borderColor: RED + '40',
+    alignItems: 'center', justifyContent: 'center', marginBottom: 12,
+  },
+  modalTitle: { fontSize: 20, fontWeight: '900', color: TEXT, marginBottom: 8 },
+  modalText:  { fontSize: 13, color: MUTED, textAlign: 'center', lineHeight: 19, marginBottom: 16 },
+  modalLabel: { alignSelf: 'flex-start', fontSize: 12, fontWeight: '700', color: TEXT, marginBottom: 6 },
+  modalInput: {
+    width: '100%', backgroundColor: BG, color: TEXT,
+    borderRadius: 12, borderWidth: 1, borderColor: BORDER,
+    paddingHorizontal: 14, paddingVertical: 12, fontSize: 15,
+  },
+  modalError: { alignSelf: 'flex-start', color: RED, fontSize: 12, marginTop: 8 },
+  modalButtons: { flexDirection: 'row', gap: 10, marginTop: 18, width: '100%' },
+  modalBtn: {
+    flex: 1, borderRadius: 12, paddingVertical: 13,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  modalBtnCancel:     { backgroundColor: BG, borderWidth: 1, borderColor: BORDER },
+  modalBtnCancelText: { color: TEXT, fontWeight: '700', fontSize: 14 },
+  modalBtnDelete:     { backgroundColor: RED },
+  modalBtnDeleteText: { color: '#fff', fontWeight: '800', fontSize: 14 },
 });

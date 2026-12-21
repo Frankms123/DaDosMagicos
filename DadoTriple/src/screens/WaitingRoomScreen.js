@@ -234,7 +234,7 @@ export default function WaitingRoomScreen({ route, navigation }) {
     playSound('click', 0.55);
     socketService.disconnect();
     useGameStore.getState().resetGame();
-    navigation.navigate('Lobby');
+    navigation.navigate('Lobby', undefined, { pop: true });
   };
 
   // Slots: jugadores reales + vacíos hasta maxPlayers
