@@ -158,4 +158,33 @@ async function getPlayerHistory(playerName) {
     .toArray();
 }
 
-module.exports = { connect, persistGameResult, getGameHistory, getPlayerHistory };
+const DELETED_PLAYER_NAME = 'Jugador eliminado';
+
+// Reemplaza recursivamente cualquier campo `name` igual a `playerName`.
+function anonymizeNode(node, playerName) {
+  if (Array.isArray(node)) return node.map(n => anonymizeNode(n, playerName));
+  if (node && typeof node === 'object' && !(node instanceof Date) && node._bsontype === undefined) {
+    const out = {};
+    for (const [k, v] of Object.entries(node)) {
+      out[k] = (k === 'name' && v === playerName) ? DELETED_PLAYER_NAME : anonymizeNode(v, playerName);
+    }
+    return out;
+  }
+  return node;
+}
+
+/**
+ * Anonimiza el nombre de un jugador en el historial de partidas, sin alterar
+ * los resultados de los demás jugadores. Devuelve cuántas partidas se tocaron.
+ */
+async function anonymizePlayerInGames(playerName) {
+  const database = await connect();
+  const games = await database.collection('games').find({ 'players.name': playerName }).toArray();
+  for (const game of games) {
+    const { _id, ...rest } = game;
+    await database.collection('games').replaceOne({ _id }, anonymizeNode(rest, playerName));
+  }
+  return games.length;
+}
+
+module.exports = { connect, persistGameResult, getGameHistory, getPlayerHistory, anonymizePlayerInGames };

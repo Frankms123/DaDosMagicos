@@ -347,7 +347,7 @@ export default function SpectatorScreen({ route, navigation }) {
     playSound('click', 0.55);
     socketService.disconnect();
     useGameStore.getState().resetGame();
-    navigation.navigate('Lobby');
+    navigation.navigate('Lobby', undefined, { pop: true });
   };
 
   const scoreboard = [...players].sort((a, b) => (b.totalPoints ?? 0) - (a.totalPoints ?? 0));

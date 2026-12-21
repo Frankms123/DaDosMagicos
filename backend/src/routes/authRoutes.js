@@ -1,5 +1,5 @@
 const express = require('express');
-const { registerPlayer, loginPlayer } = require('../controllers/authController');
+const { registerPlayer, loginPlayer, deleteAccount } = require('../controllers/authController');
 const rateLimit = require('express-rate-limit');
 
 const router = express.Router();
@@ -22,5 +22,15 @@ const loginLimiter = rateLimit({
 
 router.post('/register', registerLimiter, registerPlayer);
 router.post('/login', loginLimiter, loginPlayer);
+
+const deleteLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: { error: 'Demasiados intentos, por favor inténtelo de nuevo después de 15 minutos' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+router.post('/delete-account', deleteLimiter, deleteAccount);
 
 module.exports = router;

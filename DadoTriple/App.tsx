@@ -56,7 +56,7 @@ function TabBar({ navigation, currentRoute }: { navigation: any; currentRoute: s
           <TouchableOpacity
             key={tab.name}
             style={tabStyles.tab}
-            onPress={() => navigation.navigate(tab.name)}
+            onPress={() => navigation.navigate(tab.name, undefined, { pop: true })}
             activeOpacity={0.7}
           >
             <View style={[tabStyles.iconWrap, active && tabStyles.iconWrapActive]}>
@@ -106,7 +106,7 @@ function AppNavigator() {
       screenOptions={{
         headerShown: false,
         cardStyle: { backgroundColor: BG },
-        animationEnabled: true,
+        animation: 'default',
       }}
     >
        {/* Lobby como entrada principal */}

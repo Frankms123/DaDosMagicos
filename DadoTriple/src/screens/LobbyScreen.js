@@ -103,7 +103,7 @@ export default function LobbyScreen({ navigation }) {
     // Si es la primera vez que entra y ya tiene nombre, mostrar manual
     if (storedName && !hasSeenManual) {
       useGameStore.setState({ hasSeenManual: true });
-      navigation.navigate('Manual', { onboarding: true });
+      navigation.navigate('Manual', { onboarding: true }, { pop: true });
     }
 
     const offError = socketService.on('error', (p) => { setError(p.message); setLoading(false); shake(); });
@@ -148,7 +148,7 @@ export default function LobbyScreen({ navigation }) {
     if (isFirstTime && !hasSeenManual) {
       useGameStore.setState({ hasSeenManual: true });
       setLoading(false);
-      navigation.navigate('Manual', { onboarding: true });
+      navigation.navigate('Manual', { onboarding: true }, { pop: true });
       return; 
     }
 
@@ -168,7 +168,7 @@ export default function LobbyScreen({ navigation }) {
       {/* Botón de ayuda/manual */}
       <TouchableOpacity 
         style={styles.helpBtn} 
-        onPress={() => { playSound('click'); navigation.navigate('Manual'); }}
+        onPress={() => { playSound('click'); navigation.navigate('Manual', undefined, { pop: true }); }}
       >
         <BookOpen size={24} color={PURPLE} />
       </TouchableOpacity>
@@ -254,7 +254,7 @@ export default function LobbyScreen({ navigation }) {
           </TouchableOpacity>
         </Animated.View>
 
-        <Text style={styles.footer}>Dado Triple v1.2 · El Plan del Diablo</Text>
+        <Text style={styles.footer}>Dado Triple v1.2 · Pacific Gestion</Text>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

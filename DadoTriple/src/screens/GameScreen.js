@@ -20,7 +20,6 @@ import MagicBackground from '../components/MagicBackground';
 import GameButton from '../components/GameButton';
 import DiceFace from '../components/DiceFace';
 import {colors, shadows} from '../theme';
-import { green } from 'react-native-reanimated/lib/typescript/reanimated2/Colors';
 
 // ─── Colores ──────────────────────────────────────────────────────────────────
 const BG     = colors.bg;

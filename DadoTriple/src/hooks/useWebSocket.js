@@ -43,7 +43,7 @@ export default function useWebSocket() {
         roomCode:   payload.roomCode,
         playerName: useGameStore.getState().playerName,
         isHost:     true,
-      });
+      }, { pop: true });
     });
 
     // ── Sala unida (jugador) ──────────────────────────────────────────────────
@@ -61,7 +61,7 @@ export default function useWebSocket() {
         roomCode:   payload.roomCode,
         playerName: useGameStore.getState().playerName,
         isHost:     false,
-      });
+      }, { pop: true });
     });
 
     // ── Espectador ────────────────────────────────────────────────────────────
@@ -77,7 +77,7 @@ export default function useWebSocket() {
       // Espectadores van a su propia pantalla
       navigation.navigate('Spectator', {
         roomCode: payload.state.code,
-      });
+      }, { pop: true });
     });
 
     // ── Jugadores entrando / saliendo ─────────────────────────────────────────
@@ -99,7 +99,7 @@ export default function useWebSocket() {
       // Espectadores no navegan — se quedan en SpectatorScreen
       const { isSpectator, roomCode, playerName } = useGameStore.getState();
       if (!isSpectator) {
-        navigation.navigate('Game', { roomCode, playerName });
+        navigation.navigate('Game', { roomCode, playerName }, { pop: true });
       }
     });
 
@@ -112,7 +112,7 @@ export default function useWebSocket() {
         navigation.navigate('RoundResults', {
           roomCode, playerName,
           totalRounds: payload.snapshot?.round ?? 3,
-        });
+        }, { pop: true });
       }
     });
 
@@ -127,7 +127,7 @@ export default function useWebSocket() {
       const { isSpectator, roomCode, playerName } = useGameStore.getState();
       store.applyGameOver(payload);
       if (!isSpectator) {
-        navigation.navigate('GameOver', { roomCode, playerName });
+        navigation.navigate('GameOver', { roomCode, playerName }, { pop: true });
       }
     });
 
@@ -141,14 +141,14 @@ export default function useWebSocket() {
           roomCode: payload.state.code,
           playerName: useGameStore.getState().playerName,
           isHost: store.isHost,
-        });
+        }, { pop: true });
       } else if (phase === 'scoring') {
         // Esperando resultados
       } else {
         navigation.navigate('Game', {
           roomCode:   payload.state.code,
           playerName: useGameStore.getState().playerName,
-        });
+        }, { pop: true });
       }
     });
 

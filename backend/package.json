@@ -1,7 +1,7 @@
 {
   "name": "dado-triple-server",
   "version": "1.0.0",
-  "description": "Servidor WebSocket para Dado Triple - El Plan del Diablo T2",
+  "description": "Servidor WebSocket para Dado Triple - Pacific Gestion",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",

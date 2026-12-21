@@ -117,7 +117,7 @@ export default function AuthScreen({ navigation }) {
             <ShieldCheck size={44} color={GOLD} strokeWidth={2.5} />
           </View>
           <Text style={styles.title}>Dado Triple</Text>
-          <Text style={styles.subtitle}>El Plan del Diablo</Text>
+          <Text style={styles.subtitle}>Pacific Gestion</Text>
         </View>
 
         {/* Card */}
@@ -215,7 +215,7 @@ export default function AuthScreen({ navigation }) {
 
           <TouchableOpacity 
             style={styles.guestBtn} 
-            onPress={() => navigation.navigate('Lobby')}
+            onPress={() => navigation.navigate('Lobby', undefined, { pop: true })}
             activeOpacity={0.7}
           >
             <Gamepad2 size={20} color={GOLD} />
