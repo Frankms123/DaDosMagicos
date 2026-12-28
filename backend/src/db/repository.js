@@ -37,6 +37,7 @@ async function persistGameResult(room) {
     .map((p, i) => ({
       id:          p.id,
       name:        p.name,
+      isBot:       !!p.isBot,
       position:    i + 1,
       totalPoints: p.totalPoints,
     }));

@@ -5,9 +5,10 @@ import {
   ActivityIndicator, Keyboard, ScrollView, StatusBar,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ShieldCheck, User, Mail, Lock, AlertCircle, CheckCircle2, Gamepad2 } from 'lucide-react-native';
+import { ShieldCheck, User, Mail, Lock, AlertCircle, CheckCircle2, Circle, Gamepad2 } from 'lucide-react-native';
 import { authApi } from '../services/apiService';
 import useGameStore from '../store/useGameStore';
+import { PASSWORD_RULES, isPasswordValid } from '../utils/passwordRules';
 
 const BG     = '#0F0F1A';
 const CARD   = '#1A1A2E';
@@ -49,6 +50,33 @@ function Field({ label, value, onChangeText, placeholder, keyboardType, autoCapi
   );
 }
 
+// ─── Requisitos de la contraseña ──────────────────────────────────────────────
+function PasswordRules({ password }) {
+  return (
+    <View style={styles.rulesBox}>
+      <Text style={styles.rulesTitle}>Tu contraseña debe tener:</Text>
+      {PASSWORD_RULES.map(({ id, label, test }) => {
+        const ok = test(password);
+        // Lo único que puede estar "mal" mientras se escribe es un carácter no permitido
+        const bad = id === 'allowed' && password.length > 0 && !ok;
+        const color = ok ? SUCCESS : bad ? DANGER : MUTED;
+        const RuleIcon = ok ? CheckCircle2 : bad ? AlertCircle : Circle;
+        return (
+          <View
+            key={id}
+            style={styles.ruleRow}
+            accessible
+            accessibilityLabel={`${label}: ${ok ? 'cumplido' : 'pendiente'}`}
+          >
+            <RuleIcon size={15} color={color} />
+            <Text style={[styles.ruleText, (ok || bad) && { color }]}>{label}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 // ─── Pantalla ─────────────────────────────────────────────────────────────────
 export default function AuthScreen({ navigation }) {
   const [tab,      setTab]      = useState('login');
@@ -75,6 +103,9 @@ export default function AuthScreen({ navigation }) {
     }
     if (!password) {
       setError('Ingresa tu contraseña'); return false;
+    }
+    if (tab === 'register' && !isPasswordValid(password)) {
+      setError('Revisa los requisitos de la contraseña'); return false;
     }
     return true;
   };
@@ -174,6 +205,8 @@ export default function AuthScreen({ navigation }) {
             secureTextEntry
             icon={Lock}
           />
+
+          {tab === 'register' && <PasswordRules password={password} />}
 
           {/* Error */}
           {error && (
@@ -303,6 +336,15 @@ const styles = StyleSheet.create({
     color: TEXT,
     fontSize: 15,
   },
+
+  rulesBox: {
+    backgroundColor: BG,
+    borderRadius: 12, borderWidth: 1, borderColor: BORDER,
+    padding: 14, marginBottom: 16, gap: 8,
+  },
+  rulesTitle: { fontSize: 12, fontWeight: '700', color: TEXT, marginBottom: 2 },
+  ruleRow:    { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  ruleText:   { flex: 1, fontSize: 12, color: '#94A3B8' },
 
   errorBox: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
