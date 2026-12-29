@@ -7,8 +7,8 @@ const {
 const {
   TOTAL_ROUNDS, ROUNDS_PER_LAUNCH,
   getLaunchNumber, isFirstRoundOfLaunch, isLastRoundOfLaunch,
-  createPlayerState, applyRollToPlayer,
-  applyPrediction, applyDiceSelection, autoSelectBestDice, autoPredict,
+  createPlayerState, createBotState, applyRollToPlayer,
+  applyPrediction, applyDiceSelection, autoSelectBestDice, autoPredict, predictForBot,
   allPlayersReady, allPlayersRolled, allPlayersPredicted,
   resolveRound, getWinner,
 } = require('../game/gameEngine');
@@ -20,6 +20,11 @@ const RECONNECT_WINDOW_MS    = 3 * 60 * 1000;
 const AUTO_PREDICT_TIMEOUT_MS = 15 * 1000;
 const GAME_START_COUNTDOWN_MS = 3600;
 const ROUND_RESULTS_DELAY_MS  = 10 * 1000;
+
+// Las máquinas "piensan" un momento para que se pueda seguir la partida
+const BOT_ROLL_DELAY_MS    = [500, 1500];
+const BOT_PREDICT_DELAY_MS = [1000, 3000];
+const BOT_TURN_DELAY_MS    = [2000, 3500];
 
 const clients          = new Map();
 const gameStartTimers  = new Map();
@@ -77,6 +82,48 @@ function getWsForSpectator(spectatorId) {
   return null;
 }
 
+// ─── Máquinas ─────────────────────────────────────────────────────────────────
+
+function randomDelay([min, max]) { return min + Math.random() * (max - min); }
+
+function countHumans(room) {
+  return [...room.players.values()].filter(p => !p.isBot).length;
+}
+
+function hasConnectedHuman(room) {
+  return [...room.players.values()].some(p => !p.isBot && p.isConnected);
+}
+
+/**
+ * Programa la acción que las máquinas deben hacer en la fase actual.
+ * Cada acción se revalida al ejecutarse, así que llamarla de más es inofensivo.
+ * Sin humanos conectados las máquinas no juegan; se retoma al reconectar.
+ */
+function scheduleBots(room) {
+  const [delay, act] =
+    room.roundPhase === 'rolling'    ? [BOT_ROLL_DELAY_MS, botRoll] :
+    room.roundPhase === 'predicting' ? [BOT_PREDICT_DELAY_MS, botPredict] : [];
+  if (!act) return;
+
+  for (const [botId, player] of room.players.entries()) {
+    if (!player.isBot) continue;
+    setTimeout(() => {
+      if (getRoomById(room.id) && hasConnectedHuman(room)) act(room, botId);
+    }, randomDelay(delay));
+  }
+}
+
+function botRoll(room, botId) {
+  if (room.roundPhase !== 'rolling' || room.players.get(botId).hasRolled) return;
+  rollForPlayer(room, botId);
+}
+
+function botPredict(room, botId) {
+  const bot = room.players.get(botId);
+  if (room.roundPhase !== 'predicting' || bot.hasPredicted) return;
+  predictForPlayer(room, botId, predictForBot(bot, room.players.size));
+}
+
 // ─── Turno ────────────────────────────────────────────────────────────────────
 
 function startTurn(room) {
@@ -94,6 +141,13 @@ function startTurn(room) {
     timeoutMs: TURN_TIMEOUT_MS,
     state: getRoomSafeState(room, pid),
   }));
+
+  if (player.isBot) {
+    turnTimers.set(room.id, setTimeout(() => {
+      if (getRoomById(room.id) && hasConnectedHuman(room)) autoSelectCurrentPlayer(room, playerId);
+    }, randomDelay(BOT_TURN_DELAY_MS)));
+    return;
+  }
 
   // Si el jugador está desconectado, auto-seleccionar inmediatamente
   if (!player.isConnected) {
@@ -127,12 +181,20 @@ function autoSelectCurrentPlayer(room, playerId) {
     const updated = autoSelectBestDice(player);
     room.players.set(playerId, updated);
 
-    broadcastToRoom(room, 'auto_selected', (pid) => ({
-      playerId,
-      playerName: player.name,
-      hand: updated.hand.name,
-      state: getRoomSafeState(room, pid),
-    }));
+    if (player.isBot) {
+      broadcastToRoom(room, 'dice_selected', (pid) => ({
+        state: getRoomSafeState(room, pid),
+        selectedPlayerId: playerId,
+        handName: updated.hand.name,
+      }));
+    } else {
+      broadcastToRoom(room, 'auto_selected', (pid) => ({
+        playerId,
+        playerName: player.name,
+        hand: updated.hand.name,
+        state: getRoomSafeState(room, pid),
+      }));
+    }
 
     advanceTurn(room);
   } catch (err) {
@@ -236,6 +298,51 @@ function handlePlayerReady(ws) {
   }
 }
 
+/**
+ * Valida que quien pide el cambio sea el host y la partida no haya empezado.
+ * Devuelve la sala, o null si ya respondió con un error.
+ */
+function getRoomForBotChange(ws) {
+  const meta = clients.get(ws);
+  const room = meta && getRoomById(meta.roomId);
+  if (!room) { sendError(ws, 'No estás en ninguna sala'); return null; }
+  const [hostId] = room.players.keys();
+  if (meta.playerId !== hostId) { sendError(ws, 'Solo el host puede cambiar las máquinas'); return null; }
+  if (room.status !== 'waiting' || gameStartTimers.has(room.id)) {
+    sendError(ws, 'La partida ya comenzó'); return null;
+  }
+  return room;
+}
+
+function handleAddBot(ws) {
+  const room = getRoomForBotChange(ws);
+  if (!room) return;
+  if (room.players.size >= room.maxPlayers) return sendError(ws, 'Sala llena');
+
+  const names = new Set([...room.players.values()].map(p => p.name));
+  let n = 1;
+  while (names.has(`Máquina ${n}`)) n++;
+
+  const bot = createBotState(uuidv4(), `Máquina ${n}`);
+  room.players.set(bot.id, bot);
+  // No inicia sola aunque se llene la sala: el host decide cuándo empezar
+  broadcastToRoom(room, 'player_joined', (pid) => ({
+    state: getRoomSafeState(room, pid),
+    newPlayer: { id: bot.id, name: bot.name, isBot: true },
+  }));
+}
+
+function handleRemoveBot(ws, { botId }) {
+  const room = getRoomForBotChange(ws);
+  if (!room) return;
+  if (!room.players.get(botId)?.isBot) return sendError(ws, 'Máquina no encontrada');
+
+  room.players.delete(botId);
+  broadcastToRoom(room, 'player_left', (pid) => ({
+    playerId: botId, state: getRoomSafeState(room, pid),
+  }));
+}
+
 function handleStartGame(ws) {
   const meta = clients.get(ws);
   if (!meta) return sendError(ws, 'No estás en ninguna sala');
@@ -258,18 +365,27 @@ function handleRollDice(ws) {
   const player = room.players.get(meta.playerId);
   if (player.hasRolled) return sendError(ws, 'Ya tiraste los dados');
 
-  room.players.set(meta.playerId, applyRollToPlayer(player));
+  rollForPlayer(room, meta.playerId);
+}
+
+function rollForPlayer(room, playerId) {
+  room.players.set(playerId, applyRollToPlayer(room.players.get(playerId)));
   broadcastToRoom(room, 'dice_rolled', (pid) => ({
-    state: getRoomSafeState(room, pid), rolledPlayerId: meta.playerId,
+    state: getRoomSafeState(room, pid), rolledPlayerId: playerId,
   }));
 
   if (allPlayersRolled(room)) {
     setTimeout(() => {
       if (room.roundPhase !== 'rolling') return;
+      // Quien se desconectó sin tirar también necesita dados para jugar sus turnos
+      for (const [pid, p] of room.players.entries()) {
+        if (!p.hasRolled) room.players.set(pid, applyRollToPlayer(p));
+      }
       room.roundPhase = 'predicting';
       broadcastToRoom(room, 'phase_changed', (pid) => ({
         phase: 'predicting', state: getRoomSafeState(room, pid),
       }));
+      scheduleBots(room);
     }, 900);
   }
 }
@@ -280,16 +396,20 @@ function handleMakePrediction(ws, { prediction }) {
   const room = getRoomById(meta.roomId);
   if (!room || room.status !== 'playing') return sendError(ws, 'Partida no activa');
   if (room.roundPhase !== 'predicting') return sendError(ws, 'No es momento de predecir');
-  const player = room.players.get(meta.playerId);
   try {
-    room.players.set(meta.playerId, applyPrediction(player, prediction));
+    predictForPlayer(room, meta.playerId, prediction);
   } catch (e) {
     return sendError(ws, e.message);
   }
+}
+
+function predictForPlayer(room, playerId, prediction) {
+  const player = room.players.get(playerId);
+  room.players.set(playerId, applyPrediction(player, prediction));
 
   broadcastToRoom(room, 'prediction_made', (pid) => ({
-    playerId: meta.playerId, playerName: player.name,
-    prediction: pid === meta.playerId ? prediction : null,
+    playerId, playerName: player.name,
+    prediction: pid === playerId ? prediction : null,
     state: getRoomSafeState(room, pid),
   }));
 
@@ -379,7 +499,9 @@ function startRound(room) {
     state: getRoomSafeState(room, pid),
   }));
 
-  if (!firstOfLaunch) {
+  if (firstOfLaunch) {
+    scheduleBots(room);
+  } else {
     broadcastToRoom(room, 'phase_changed', (pid) => ({
       phase: 'selecting',
       turnOrder: room.turnOrder,
@@ -440,10 +562,13 @@ async function endGame(room) {
   }
 
   // Actualizar estadísticas globales solo para el podio (top 3)
-  // Solo jugadores registrados (con cuenta) acumulan puntos globales
+  // Solo jugadores registrados (con cuenta) acumulan puntos globales.
+  // Un humano solo contra máquinas es práctica: no suma al ranking.
+  if (countHumans(room) < 2) return;
   try {
     for (let i = 0; i < Math.min(3, rankedPlayers.length); i++) {
       const p = rankedPlayers[i];
+      if (p.isBot) continue;
       await updatePlayerStats(p.name, p.totalPoints, i + 1);
     }
   } catch (err) {
@@ -483,6 +608,13 @@ function handleReconnect(ws, { playerId, roomCode }) {
     reconnectedPlayerId: playerId, reconnectedPlayerName: player.name,
     state: getRoomSafeState(room, pid),
   }));
+
+  // Retomar a las máquinas si estaban en pausa por falta de humanos
+  if (room.status === 'playing') {
+    const current = room.players.get(getCurrentTurnPlayerId(room));
+    if (room.roundPhase === 'selecting' && current?.isBot) startTurn(room);
+    else scheduleBots(room);
+  }
 }
 
 function handleDisconnect(ws) {
@@ -521,23 +653,8 @@ function handleDisconnect(ws) {
       if (room.status === 'playing' && room.roundPhase === 'predicting' && !player.hasPredicted) {
         const timer = setTimeout(() => {
           const p = room.players.get(playerId);
-          if (p && !p.isConnected && !p.hasPredicted) {
-            const pred = autoPredict();
-            room.players.set(playerId, applyPrediction(p, pred));
-            broadcastToRoom(room, 'prediction_made', (pid) => ({
-              playerId, playerName: player.name, prediction: null,
-              state: getRoomSafeState(room, pid),
-            }));
-            if (room.roundPhase === 'predicting' && allPlayersPredicted(room)) {
-              room.roundPhase = 'selecting';
-              room.turnOrder        = buildTurnOrder(room);
-              room.currentTurnIndex = 0;
-              broadcastToRoom(room, 'phase_changed', (pid) => ({
-                phase: 'selecting', turnOrder: room.turnOrder,
-                state: getRoomSafeState(room, pid),
-              }));
-              setTimeout(() => startTurn(room), 500);
-            }
+          if (p && room.roundPhase === 'predicting' && !p.isConnected && !p.hasPredicted) {
+            predictForPlayer(room, playerId, autoPredict());
           }
           autoPredictTimers.delete(playerId);
         }, AUTO_PREDICT_TIMEOUT_MS);
@@ -554,10 +671,9 @@ function handleDisconnect(ws) {
       }
 
       // Cleanup si todos están desconectados
-      const anyConnected = [...room.players.values()].some(p => p.isConnected);
-      if (!anyConnected) {
+      if (!hasConnectedHuman(room)) {
         const t = setTimeout(() => {
-          if ([...room.players.values()].every(p => !p.isConnected)) {
+          if (!hasConnectedHuman(room)) {
             console.log(`🗑️  Sala ${room.code} eliminada`);
             removeRoom(roomId);
           }
@@ -581,6 +697,8 @@ const EVENT_HANDLERS = {
   make_prediction: (ws, p) => handleMakePrediction(ws, p),
   select_dice:     (ws, p) => handleSelectDice(ws, p),
   start_game:      (ws) => handleStartGame(ws),
+  add_bot:         (ws) => handleAddBot(ws),
+  remove_bot:      (ws, p) => handleRemoveBot(ws, p),
 };
 
 function handleConnection(ws) {

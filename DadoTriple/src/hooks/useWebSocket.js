@@ -82,6 +82,7 @@ export default function useWebSocket() {
 
     // ── Jugadores entrando / saliendo ─────────────────────────────────────────
     on('player_joined',       (p) => store.applyPlayerUpdate(p));
+    on('player_left',         (p) => store.applyPlayerUpdate(p));
     on('player_disconnected', (p) => store.applyPlayerUpdate(p));
     on('player_reconnected',  (p) => store.applyPlayerUpdate(p));
     on('spectator_entered',   (p) => store.applyPlayerUpdate(p));

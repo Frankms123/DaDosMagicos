@@ -9,6 +9,7 @@ import {
   FlatList, Animated, Share, Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Bot, Plus, X } from 'lucide-react-native';
 import socketService from '../services/socketService';
 import { playSound } from '../services/soundService';
 import useGameStore from '../store/useGameStore';
@@ -30,7 +31,7 @@ const RED    = colors.red;
 const AVATAR_COLORS = ['#7C3AED','#F59E0B','#10B981','#EF4444','#3B82F6','#EC4899'];
 
 // ─── Componente: Tarjeta de jugador ──────────────────────────────────────────
-function PlayerCard({ player, index, myPlayerId }) {
+function PlayerCard({ player, index, myPlayerId, onRemove }) {
   const fade  = useRef(new Animated.Value(0)).current;
   const slide = useRef(new Animated.Value(30)).current;
 
@@ -56,7 +57,9 @@ function PlayerCard({ player, index, myPlayerId }) {
     ]}>
       {/* Avatar */}
       <View style={[styles.avatar, { backgroundColor: connected ? color : MUTED }]}>
-        <Text style={styles.avatarText}>{initial}</Text>
+        {player.isBot
+          ? <Bot size={24} color="#fff" />
+          : <Text style={styles.avatarText}>{initial}</Text>}
         {!connected && <View style={styles.disconnectedDot} />}
       </View>
 
@@ -68,6 +71,7 @@ function PlayerCard({ player, index, myPlayerId }) {
         <Text style={styles.playerStatus}>
           {!connected    ? 'Desconectado'
            : isHost      ? 'Host'
+           : player.isBot ? 'Juega automáticamente'
            : player.isReady ? 'Listo'
            : 'Esperando'}
         </Text>
@@ -78,6 +82,19 @@ function PlayerCard({ player, index, myPlayerId }) {
         <View style={styles.hostBadge}>
           <Text style={styles.hostBadgeText}>HOST</Text>
         </View>
+      )}
+
+      {/* Quitar máquina */}
+      {onRemove && (
+        <TouchableOpacity
+          style={styles.removeBtn}
+          onPress={onRemove}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={`Quitar ${player.name}`}
+        >
+          <X size={18} color={MUTED} />
+        </TouchableOpacity>
       )}
     </Animated.View>
   );
@@ -230,6 +247,16 @@ export default function WaitingRoomScreen({ route, navigation }) {
     setCountdown(3);
   };
 
+  const handleAddBot = () => {
+    playSound('click', 0.6);
+    socketService.addBot();
+  };
+
+  const handleRemoveBot = (botId) => {
+    playSound('click', 0.55);
+    socketService.removeBot(botId);
+  };
+
   const handleBack = () => {
     playSound('click', 0.55);
     socketService.disconnect();
@@ -239,6 +266,8 @@ export default function WaitingRoomScreen({ route, navigation }) {
 
   // Slots: jugadores reales + vacíos hasta maxPlayers
   const emptySlots = Math.max(0, maxPlayers - players.length);
+  const canEditBots = isHost && !isSpectator && countdown === null;
+  const isPractice  = players.some(p => p.isBot) && players.filter(p => !p.isBot).length === 1;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -283,12 +312,28 @@ export default function WaitingRoomScreen({ route, navigation }) {
           data={players}
           keyExtractor={item => item.id}
           renderItem={({ item, index }) => (
-            <PlayerCard player={item} index={index} myPlayerId={playerId} />
+            <PlayerCard
+              player={item}
+              index={index}
+              myPlayerId={playerId}
+              onRemove={canEditBots && item.isBot ? () => handleRemoveBot(item.id) : undefined}
+            />
           )}
           ListFooterComponent={
             !isSpectator && emptySlots > 0
-              ? () => (
+              ? (
                   <View style={{ gap: 10 }}>
+                    {canEditBots && (
+                      <TouchableOpacity
+                        style={styles.addBotBtn}
+                        onPress={handleAddBot}
+                        activeOpacity={0.8}
+                        accessibilityRole="button"
+                      >
+                        <Plus size={18} color={GOLD} />
+                        <Text style={styles.addBotText}>Agregar máquina</Text>
+                      </TouchableOpacity>
+                    )}
                     {Array.from({ length: emptySlots }).map((_, i) => (
                       <EmptySlot key={`empty-${i}`} index={i} />
                     ))}
@@ -326,8 +371,13 @@ export default function WaitingRoomScreen({ route, navigation }) {
             )}
             {players.length >= 2 && (
               <Text style={[styles.startHint, { color: GREEN }]}>
-                O espera: inicia automáticamente con 4 jugadores
+                {emptySlots > 0
+                  ? `O espera: inicia automáticamente con ${maxPlayers} jugadores`
+                  : 'Sala completa: ya puedes iniciar'}
               </Text>
+            )}
+            {isPractice && (
+              <Text style={styles.startHint}>Partida de práctica: no suma al ranking</Text>
             )}
           </View>
         )}
@@ -422,6 +472,14 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: GOLD + '40',
   },
   hostBadgeText: { color: GOLD, fontSize: 11, fontWeight: '700', letterSpacing: 1 },
+
+  removeBtn: { padding: 8 },
+  addBotBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    backgroundColor: GOLD + '12', borderRadius: 16,
+    borderWidth: 1, borderColor: GOLD + '40', paddingVertical: 14,
+  },
+  addBotText: { color: GOLD, fontSize: 15, fontWeight: '700' },
 
   // Slot vacío
   emptySlot: {

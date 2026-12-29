@@ -57,13 +57,13 @@ function getCurrentTurnPlayerId(room) {
  * Ronda 1: aleatorio. Rondas 2-9: empieza el de más puntos, sigue circular.
  */
 function buildTurnOrder(room) {
-  const connected = [...room.players.entries()]
-    .filter(([, p]) => p.isConnected)
-    .map(([id]) => id);
+  // Incluye a los desconectados: startTurn juega por ellos. Si quedaran fuera y
+  // volvieran a mitad de la ronda, llegarían a la puntuación sin mano.
+  const ids = [...room.players.keys()];
 
   if (room.currentRound === 1) {
     // Aleatorio — Fisher-Yates shuffle
-    const arr = [...connected];
+    const arr = [...ids];
     for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -72,7 +72,7 @@ function buildTurnOrder(room) {
   }
 
   // Rondas 2-9: empieza el de más puntos acumulados
-  const sorted = [...connected].sort((a, b) => {
+  const sorted = [...ids].sort((a, b) => {
     const pa = room.players.get(a)?.totalPoints ?? 0;
     const pb = room.players.get(b)?.totalPoints ?? 0;
     return pb - pa; // descendente
@@ -134,6 +134,7 @@ function buildPlayerList(room, requestingPlayerId) {
     return {
       id: pid,
       name: player.name,
+      isBot: !!player.isBot,
       isReady: player.isReady,
       hasRolled: player.hasRolled,
       allDice: isMe ? player.allDice : null,

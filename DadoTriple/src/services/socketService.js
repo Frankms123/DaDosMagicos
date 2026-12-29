@@ -179,6 +179,8 @@ class SocketService {
   joinAsSpectator(roomCode, playerName) { this.send('join_room', { roomCode, playerName, role: 'spectator' }); }
   playerReady() { this.send('player_ready'); }
   startGame() { this.send('start_game'); }
+  addBot() { this.send('add_bot'); }
+  removeBot(botId) { this.send('remove_bot', { botId }); }
   rollDice() { this.send('roll_dice'); }
   makePrediction(prediction) { this.send('make_prediction', { prediction }); }
   selectDice(diceIndices) { this.send('select_dice', { diceIndices }); }

@@ -39,6 +39,8 @@ Todos los mensajes siguen la estructura:
 | `create_room` | `{ playerName, maxPlayers? }` | Crear sala nueva |
 | `join_room` | `{ roomCode, playerName }` | Unirse con código de 4 letras |
 | `player_ready` | `{}` | Marcar que estás listo para empezar |
+| `add_bot` | `{}` | Agregar una máquina a la sala (solo host, antes de iniciar) |
+| `remove_bot` | `{ botId }` | Quitar una máquina (solo host, antes de iniciar) |
 | `roll_dice` | `{}` | Tirar los 11 dados |
 | `select_combo` | `{ comboName }` | Elegir combinación de la ronda |
 
@@ -48,7 +50,8 @@ Todos los mensajes siguen la estructura:
 |--------|-------------|
 | `room_created` | Sala creada, incluye código y estado |
 | `room_joined` | Confirmación de ingreso a sala |
-| `player_joined` | Otro jugador se unió |
+| `player_joined` | Otro jugador (o una máquina) se unió |
+| `player_left` | Se quitó una máquina de la sala |
 | `player_ready` | Alguien marcó listo |
 | `round_started` | Nueva ronda iniciada |
 | `dice_rolled` | Un jugador tiró sus dados |
