@@ -9,7 +9,8 @@ Juego de dados multijugador para Android desarrollado en React Native (CLI) con 
 ```
 DaDosMagicos/
 ├── backend/          # Servidor Node.js (API REST + WebSocket)
-└── DadoTriple/       # App móvil React Native (Android)
+├── DadoTriple/       # App móvil React Native (Android)
+└── web/              # Versión web (React + Vite)
 ```
 
 
@@ -77,6 +78,16 @@ Ejecutar en Android:
 ```bash
 npx react-native run-android
 ```
+
+### 3. Versión web (React + Vite)
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Se conecta al mismo backend que la app. Más detalles en [web/README.md](web/README.md).
 
 ## 📁 Estructura del Proyecto
 

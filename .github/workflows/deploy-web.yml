@@ -1,0 +1,75 @@
+name: Desplegar web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - '.github/workflows/deploy-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-web
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: web/dist
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: dist
+
+      - name: Publicar en el servidor
+        env:
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SERVER_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/id_ed25519
+          echo "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519
+          # Se sube a una carpeta aparte y se cambia al final, para no servir una versión a medias
+          tar -C dist -czf - . | ssh root@dadosmagicos.duckdns.org '
+            set -e
+            dir=/var/www/dadotriple-web
+            rm -rf $dir.new
+            mkdir -p $dir.new
+            tar -xzf - --no-same-owner -C $dir.new
+            test -s $dir.new/index.html
+            chmod -R a+rX $dir.new
+            rm -rf $dir.old
+            if [ -d $dir ]; then mv $dir $dir.old; fi
+            mv $dir.new $dir
+            rm -rf $dir.old
+          '
+
+      - name: Comprobar que se ve la versión nueva
+        run: |
+          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors -o publicado.html https://dadosmagicos.duckdns.org/jugar/ \
+            && cmp publicado.html dist/index.html \
+            || { echo "::error::Los archivos se subieron, pero /jugar/ no muestra la versión nueva. Revisa la configuración de nginx (web/README.md)."; exit 1; }
