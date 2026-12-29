@@ -144,7 +144,7 @@ export default function ManualScreen({ navigation, route }) {
             <View style={styles.tableHeader}>
               <Text style={[styles.tableHeaderText, { flex: 1.2 }]}>Tu predicción</Text>
               <Text style={[styles.tableHeaderText, { flex: 2 }]}>Condición</Text>
-              <Text style={[styles.tableHeaderText, { flex: 1.2 }]}>Premio</Text>
+              <Text style={[styles.tableHeaderText, { flex: 1.2 }]}>Bono</Text>
             </View>
             <View style={styles.tableRow}>
               <Text style={[styles.tableCell, { flex: 1.2 }]}>Más de 10 pts</Text>
@@ -157,8 +157,8 @@ export default function ManualScreen({ navigation, route }) {
               <Text style={[styles.tableCell, styles.bonus, { flex: 1.2 }]}>x2 puntos</Text>
             </View>
             <View style={styles.tableRow}>
-              <Text style={[styles.tableCell, { flex: 1.2 }]}>Entre 1 y 7</Text>
-              <Text style={[styles.tableCell, { flex: 2 }]}>Obtienes 1 a 7</Text>
+              <Text style={[styles.tableCell, { flex: 1.2 }]}>Entre 1 y 6</Text>
+              <Text style={[styles.tableCell, { flex: 2 }]}>Obtienes 1 a 6</Text>
               <Text style={[styles.tableCell, styles.bonus, { flex: 1.2 }]}>x2 puntos</Text>
             </View>
             <View style={[styles.tableRow, { borderBottomWidth: 0 }]}>

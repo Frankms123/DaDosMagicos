@@ -40,7 +40,7 @@ const PREDICTION_OPTIONS = [
   { key: 'high', label: 'Más de 10 pts', mark: 'ALTA',  color: '#F87171', desc: '> 10 puntos' },
   { key: 'mid',  label: '7 a 10 pts',    mark: 'MEDIA', color: GOLD,      desc: '7 – 10 puntos' },
   { key: 'low',  label: '1 a 6 pts',     mark: 'BAJA',  color: BLUE,      desc: '1 – 6 puntos' },
-  { key: 'zero', label: 'Exactamente 0', mark: 'CERO',  color: MUTED,     desc: '0 puntos → +40 bonus' },
+  { key: 'zero', label: 'Exactamente 0', mark: 'CERO',  color: MUTED,     desc: '0 puntos → +40 bono' },
 ];
 
 function getPhaseLabel(gamePhase, yaPresente) {
@@ -121,7 +121,7 @@ const PredictionModal = forwardRef(function PredictionModal(
             activeOpacity={0.7}
           >
             <Text style={styles.bsCollapseBtnText}>
-              {collapsed ? 'Ver prediccion' : 'Ver dados'}
+              {collapsed ? 'Ver predicción' : 'Ver dados'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -129,7 +129,7 @@ const PredictionModal = forwardRef(function PredictionModal(
         {!collapsed && (
           <>
             <Text style={styles.bsLaunch}>LANZAMIENTO {launchNumber}</Text>
-            <Text style={styles.bsTitle}>Cuantos puntos obtendrás?</Text>
+            <Text style={styles.bsTitle}>¿Cuántos puntos obtendrás?</Text>
             <Text style={styles.bsSub}>Mira tus dados y predice</Text>
 
             <View style={styles.bsOptions}>
@@ -169,7 +169,7 @@ const PredictionModal = forwardRef(function PredictionModal(
               activeOpacity={0.85}
             >
               <Text style={styles.confirmBtnText}>
-                {selected ? 'Confirmar prediccion' : 'Elige una opcion'}
+                {selected ? 'Confirmar predicción' : 'Elige una opción'}
               </Text>
             </TouchableOpacity>
           </>
@@ -179,7 +179,7 @@ const PredictionModal = forwardRef(function PredictionModal(
           <View style={styles.bsCollapsedContent}>
             {selected ? (
               <>
-                <Text style={styles.bsCollapsedLabel}>Tu prediccion:</Text>
+                <Text style={styles.bsCollapsedLabel}>Tu predicción:</Text>
                 <Text style={[styles.bsCollapsedValue, {
                   color: PREDICTION_OPTIONS.find(o => o.key === selected)?.color ?? TEXT
                 }]}>
@@ -191,7 +191,7 @@ const PredictionModal = forwardRef(function PredictionModal(
                 </TouchableOpacity>
               </>
             ) : (
-              <Text style={styles.bsCollapsedHint}>Toca "Ver prediccion" para elegir</Text>
+              <Text style={styles.bsCollapsedHint}>Toca "Ver predicción" para elegir</Text>
             )}
           </View>
         )}
@@ -251,13 +251,13 @@ function DiceVisibilityLegend() {
 
 function getOpponentStatus(player, phase) {
   if (player.isConnected === false) {
-    return {label: 'Sin conexion', color: MUTED};
+    return {label: 'Sin conexión', color: MUTED};
   }
   if (phase === 'predicting' && player.hasPredicted) {
-    return {label: 'Prediccion lista', color: PURPLE};
+    return {label: 'Predicción lista', color: PURPLE};
   }
   if (phase === 'predicting') {
-    return {label: 'Pensando prediccion', color: MUTED};
+    return {label: 'Pensando predicción', color: MUTED};
   }
   if (player.hasSelectedDice) {
     return {label: 'Dados presentados', color: GREEN};
@@ -683,7 +683,7 @@ function ConfirmPresentModal({ visible, values, indices, onConfirm, onCancel }) 
     const counts = {};
     for (const d of sorted) counts[d] = (counts[d] || 0) + 1;
     const entries = Object.entries(counts);
-    if (entries.some(([, c]) => c === 3)) return `Trio de ${sorted[0]}`;
+    if (entries.some(([, c]) => c === 3)) return `Trío de ${sorted[0]}`;
     if (sorted[1] === sorted[0]+1 && sorted[2] === sorted[1]+1) return `Escalera ${sorted.join('-')}`;
     if (entries.some(([, c]) => c === 2)) {
       const parVal = entries.find(([, c]) => c === 2)[0];
@@ -694,7 +694,7 @@ function ConfirmPresentModal({ visible, values, indices, onConfirm, onCancel }) 
 
   const handName = vals.length === 3 ? evalHand(vals) : null;
   const handColor =
-    handName?.startsWith('Trio')     ? '#A78BFA' :
+    handName?.startsWith('Trío')     ? '#A78BFA' :
     handName?.startsWith('Escalera') ? '#34D399' :
     handName?.startsWith('Par')      ? '#60A5FA' : '#64748B';
 
@@ -712,8 +712,8 @@ function ConfirmPresentModal({ visible, values, indices, onConfirm, onCancel }) 
       <Animated.View style={[styles.confirmSheet, { transform: [{ translateY }] }]}>
         <View style={styles.confirmHandle} />
 
-        <Text style={styles.confirmTitle}>Confirmar presentacion</Text>
-        <Text style={styles.confirmSub}>Estos 3 dados seran presentados a todos</Text>
+        <Text style={styles.confirmTitle}>Confirmar presentación</Text>
+        <Text style={styles.confirmSub}>Estos 3 dados serán presentados a todos</Text>
 
         {/* Preview de dados */}
         <View style={styles.confirmDiceRow}>
@@ -1084,7 +1084,7 @@ export default function GameScreen({ route, navigation }) {
                     </View>
                     {p.hand && !presented.includes(null) && (
                       <Text style={[styles.otherHandName, {
-                        color: p.hand.name?.startsWith('Trio')     ? '#A78BFA'
+                        color: p.hand.name?.startsWith('Trío')     ? '#A78BFA'
                              : p.hand.name?.startsWith('Escalera') ? '#34D399'
                              : p.hand.name?.startsWith('Par')      ? '#60A5FA'
                              : MUTED,
