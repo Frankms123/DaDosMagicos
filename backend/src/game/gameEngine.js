@@ -164,6 +164,10 @@ function createPlayerState(playerId, name) {
   };
 }
 
+function createBotState(botId, name) {
+  return { ...createPlayerState(botId, name), isBot: true, isReady: true };
+}
+
 function applyRollToPlayer(player) {
   return {
     ...player,
@@ -258,6 +262,22 @@ function autoSelectBestDice(player) {
 // Auto-predicción para jugador desconectado
 function autoPredict() {
   return 'mid'; // predicción por defecto
+}
+
+/**
+ * Predicción de una máquina. Solo mira sus propios dados: simula las 3 manos
+ * que presentará y suma sus rangos (3 tríos = 9). Con 2 jugadores el segundo
+ * lugar ya da 3 puntos por ronda, así que casi siempre se superan los 10.
+ */
+function predictForBot(player, playerCount) {
+  let strength = 0;
+  let sim = player;
+  for (let i = 0; i < ROUNDS_PER_LAUNCH; i++) {
+    sim = autoSelectBestDice(sim);
+    strength += sim.hand.rank;
+  }
+  if (playerCount <= 2 || strength >= 8) return 'high';
+  return strength === 7 ? 'mid' : 'low';
 }
 
 // ─── Checks de sala ───────────────────────────────────────────────────────────
@@ -470,12 +490,14 @@ module.exports = {
   compareHands,
   calculateRoundPoints,
   createPlayerState,
+  createBotState,
   applyRollToPlayer,
   prepareNextRound,
   applyPrediction,
   applyDiceSelection,
   autoSelectBestDice,
   autoPredict,
+  predictForBot,
   allPlayersReady,
   allPlayersRolled,
   allPlayersPredicted,

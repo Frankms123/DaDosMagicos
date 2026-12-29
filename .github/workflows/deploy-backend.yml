@@ -1,0 +1,56 @@
+name: Desplegar backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/deploy-backend.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-backend
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Actualizar servidor
+        env:
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SERVER_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/id_ed25519
+          echo "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519
+          ssh root@dadosmagicos.duckdns.org '
+            if [ -s ~/.nvm/nvm.sh ]; then . ~/.nvm/nvm.sh; fi
+            set -e
+            cd /var/www/dadosmagicos
+            git pull --ff-only origin main
+            cd backend
+            npm ci --omit=dev
+            pm2 restart dados-backend
+          '
+
+      - name: Comprobar que responde
+        run: curl -fsS --retry 10 --retry-delay 5 --retry-all-errors https://dadosmagicos.duckdns.org/health
