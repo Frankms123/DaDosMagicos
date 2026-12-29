@@ -1,9 +1,9 @@
 /**
  * Central configuration for the app.
- * Configured to ALWAYS use Render.com backend.
+ * Configured to ALWAYS use the DigitalOcean backend.
  */
 
-const API_BASE = 'https://dado-triple-backend.onrender.com';
+const API_BASE = 'https://dadosmagicos.duckdns.org';
 
 export const CONFIG = {
   API_URL: `${API_BASE}/api`,

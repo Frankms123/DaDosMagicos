@@ -1,0 +1,27 @@
+Dado Triple es un juego de dados en línea en el que no basta con la suerte: hay que saber qué esconder y cuánto arriesgarse al predecir.
+
+Crea una sala, invita a tus amigos y jueguen en tiempo real, de 2 a 4 jugadores.
+
+CÓMO SE JUEGA
+• Lanza 11 dados: 9 que todos ven y 2 ocultos que solo ves tú.
+• Predice cuántos puntos vas a conseguir en las 3 rondas.
+• Forma tu mejor mano en cada ronda: trío, escalera o par.
+• Suma puntos según tu posición. Después de 3 lanzamientos, gana quien tenga más.
+
+TU PREDICCIÓN LO CAMBIA TODO
+Si aciertas, duplicas tus puntos. ¿Crees que no vas a sumar nada? Predice cero, cúmplelo y consigue 40 puntos. Hasta una mala tirada puede darte la partida.
+
+LO QUE ENCONTRARÁS
+• Partidas en línea en tiempo real
+• Salas para jugar con tus amigos
+• Modo espectador para seguir las partidas
+• Ranking diario y semanal
+• Perfil con tus puntos, podios y victorias
+• Manual incluido para aprender en pocos minutos
+
+GRATIS Y SIN ANUNCIOS
+Dado Triple no tiene anuncios ni compras dentro de la aplicación. No se juega con dinero real ni se ofrecen premios: los puntos solo sirven para el juego y el ranking.
+
+Necesitas conexión a internet y una cuenta para jugar. Puedes eliminar tu cuenta cuando quieras desde tu perfil.
+
+Desarrollado por Pacific Gestion, Costa Rica.
